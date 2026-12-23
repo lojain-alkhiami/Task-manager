@@ -72,6 +72,10 @@ class TaskController extends Controller
     return redirect()->route('tasks.index')->with('success', 'Task deleted succesfuly');
   }
 
-  public function changeStatus() 
-  {}
+  public function changeStatus(Task $task) 
+  {
+    Gate::authorize('update', $task);
+    $task->update(['status' => 'completed']);
+    return redirect()->back()->with('success', 'Task marked as completed');
+  }
 }
