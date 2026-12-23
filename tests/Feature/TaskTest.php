@@ -394,3 +394,42 @@ test('filters do not leak other users tasks', function () {
         ->get('/tasks?search=Secret')
         ->assertDontSee('Secret Task');
 });
+
+test('owner can mark own task as completed', function () {
+
+    $user = User::factory()->create();
+
+    $task = Task::factory()->for($user)->create([
+        'status' => 'pending',
+    ]);
+
+    $this->actingAs($user)
+        ->from(route('tasks.index'))
+        ->patch(route('tasks.change-status', $task))
+        ->assertRedirect(route('tasks.index'));
+
+    $this->assertDatabaseHas('tasks', [
+        'id' => $task->id,
+        'status' => 'completed',
+    ]);
+});
+
+test('user cannot change status of another users task', function () {
+
+    $user = User::factory()->create();
+
+    $otherUser = User::factory()->create();
+
+    $task = Task::factory()->for($otherUser)->create([
+        'status' => 'pending',
+    ]);
+
+    $this->actingAs($user)
+        ->patch(route('tasks.change-status', $task))
+        ->assertForbidden();
+
+    $this->assertDatabaseHas('tasks', [
+        'id' => $task->id,
+        'status' => 'pending',
+    ]);
+});

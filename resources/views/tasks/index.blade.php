@@ -87,6 +87,13 @@
                           <td> {{ $task->due_date?->format('Y-m-d') ?? '-' }} </td>
                           <td>
                             <a href="{{ route('tasks.edit', $task->id) }}">Edit Task</a>
+                            @if ($task->status !== 'completed')
+                            <form action="{{ route('tasks.change-status', $task->id) }}" method="POST">
+                              @csrf 
+                              @method('patch')
+                              <input type="submit" value="Mark as completed">
+                            </form>
+                            @endif
                             <form action="{{ route('tasks.destroy', $task->id) }}" method="POST" onsubmit="return confirm('are you sure you want to delete this task');">
                               @csrf
                               @method('delete')
